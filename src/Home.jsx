@@ -25,7 +25,7 @@ const chip = {
 
 function App() {
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-purple-900/40">
+    <div className="relative min-h-screen overflow-hidden">
       {/* glow circles */}
       <div className="absolute top-[-40px] left-[-40px] w-64 h-64 bg-blue-500 opacity-55 rounded-full blur-3xl" />
       <div className="absolute bottom-[-40px] right-[-40px] w-96 h-96 bg-blue-500 opacity-55 rounded-full blur-3xl" />
@@ -35,7 +35,7 @@ function App() {
         <motion.img
           src="IMG_4678 2.JPG"
           alt="My picture"
-          className="w-60 h-auto -mt-10"
+          className="w-60 h-auto -mt-10 rounded-3xl border border-white/10 shadow-2xl shadow-black/30 opacity-95 [mask-image:radial-gradient(ellipse_at_center,black_65%,transparent_100%)]"
           variants={heroImg}
           initial="hidden"
           animate="show"
