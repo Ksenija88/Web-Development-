@@ -1,7 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { useEffect, useState } from "react";
-import { onAuthStateChanged, signOut } from "firebase/auth";
-import { auth } from "../firebase";
+import { useAuth } from "../useAuth";
 
 import {
   NavigationMenu,
@@ -10,77 +8,60 @@ import {
 } from "./ui/navigation-menu";
 
 export default function Navbar() {
-  const [user, setUser] = useState(null);
-
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-    });
-    return () => unsub();
-  }, []);
-
-  const ADMIN_UID = "e2BUECsHodU0EfMk9XLoZK79lAr1";
-  const isAdmin = user?.uid === ADMIN_UID; 
+  const { user, isAdmin, logout } = useAuth();
 
   const linkClasses = ({ isActive }) =>
     isActive
       ? "text-white font-semibold"
       : "text-slate-300 hover:text-white transition-colors";
 
-  async function handleLogout() {
-    await signOut(auth);
-  }
-
   return (
-
-  <NavigationMenu className="w-full p-6 bg-white/10 backdrop-blur-md border-b border-white/20">
-  <NavigationMenuList className="w-full flex justify-center gap-8 bg-transparent">
-    <NavigationMenuItem>
-      <NavLink to="/" end className={linkClasses}>
-        Home
-      </NavLink>
-    </NavigationMenuItem>
-
-    <NavigationMenuItem>
-      <NavLink to="/about" className={linkClasses}>
-        About Me
-      </NavLink>
-    </NavigationMenuItem>
-
-    <NavigationMenuItem>
-      <NavLink to="/projects" className={linkClasses}>
-        Projects
-      </NavLink>
-    </NavigationMenuItem>
-
-    <NavigationMenuItem>
-      <NavLink to="/contact" className={linkClasses}>
-        Contact
-      </NavLink>
-    </NavigationMenuItem>
-
-    {/* Admin-only links */}
-    {isAdmin && (
-      <>
+    <NavigationMenu className="w-fit mx-auto mt-4 px-6 py-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 shadow-xl shadow-black/20">
+      <NavigationMenuList className="flex justify-center gap-8 bg-transparent">
         <NavigationMenuItem>
-          <NavLink to="/admin" className={linkClasses}>
-            Admin
+          <NavLink to="/" end className={linkClasses}>
+            Home
           </NavLink>
         </NavigationMenuItem>
 
         <NavigationMenuItem>
-          <button
-            onClick={handleLogout}
-            className="text-slate-300 hover:text-white transition-colors"
-            type="button"
-          >
-            Logout
-          </button>
+          <NavLink to="/about" className={linkClasses}>
+            About Me
+          </NavLink>
         </NavigationMenuItem>
-      </>
-    )}
-  </NavigationMenuList>
-</NavigationMenu>
 
+        <NavigationMenuItem>
+          <NavLink to="/projects" className={linkClasses}>
+            Projects
+          </NavLink>
+        </NavigationMenuItem>
+
+        <NavigationMenuItem>
+          <NavLink to="/contact" className={linkClasses}>
+            Contact
+          </NavLink>
+        </NavigationMenuItem>
+
+        {/* Admin-only links */}
+        {isAdmin && (
+          <NavigationMenuItem>
+            <NavLink to="/admin" className={linkClasses}>
+              Admin
+            </NavLink>
+          </NavigationMenuItem>
+        )}
+        {user && (
+          <NavigationMenuItem>
+            <button
+              onClick={logout}
+              className="text-slate-300 hover:text-white transition-colors"
+              type="button"
+            >
+              Logout
+            </button>
+          </NavigationMenuItem>
+        )}
+      </NavigationMenuList>
+    </NavigationMenu>
   );
 }

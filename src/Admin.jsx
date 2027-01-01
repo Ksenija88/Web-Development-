@@ -1,45 +1,45 @@
 import { useEffect, useState } from "react";
-import { onAuthStateChanged } from "firebase/auth";
 import { collection, getDocs, orderBy, query } from "firebase/firestore";
-import { auth, db } from "./firebase";
-import { useNavigate } from "react-router-dom";
+import { db } from "./firebase";
 
 export default function Admin() {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [messages, setMessages] = useState([]);
-  const ADMIN_UID = "e2BUECsHodU0EfMk9XLoZK79lAr1";
-  const isAdmin = user?.uid === ADMIN_UID;
-  const navigate = useNavigate();
-
+  const [messages, setMessages] = useState(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (currentUser) => {
-      setUser(currentUser);
-      setLoading(false);
+    let active = true;
+    const contacts = query(
+      collection(db, "contacts"),
+      orderBy("createdAt", "desc"),
+    );
+    getDocs(contacts)
+      .then((snapshot) => {
+        if (active)
+          setMessages(
+            snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })),
+          );
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      });
 
-      if (currentUser) {
-        const q = query(
-          collection(db, "contacts"),
-          orderBy("createdAt", "desc")
-        );
-        const snap = await getDocs(q);
-        setMessages(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-      } else {
-        setMessages([]);
-      }
-    });
-
-    return () => unsub();
+    return () => {
+      active = false;
+    };
   }, []);
 
-  if (loading) return <div className="p-6 text-white">Loading…</div>;
-  if (!user || !isAdmin) {
-  navigate("/"); // takes me back to home when i log out 
-  return null; // stop rendering
-}
-
-
+  if (failed)
+    return (
+      <div className="p-6" role="alert">
+        Could not load messages.
+      </div>
+    );
+  if (!messages)
+    return (
+      <div className="p-6" role="status">
+        Loading messages…
+      </div>
+    );
 
   return (
     <div className="p-6 text-white max-w-4xl mx-auto">
