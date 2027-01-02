@@ -7,6 +7,13 @@ import {
   NavigationMenuList,
 } from "./ui/navigation-menu";
 
+const navLinks = [
+  { name: "Home", path: "/"},
+  { name: "About Me", path: "/about"},
+  { name: "Projects", path: "/projects"},
+  { name: "Contact", path: "/contact"},
+];
+
 export default function Navbar() {
   const { user, isAdmin, logout } = useAuth();
 
@@ -18,29 +25,17 @@ export default function Navbar() {
   return (
     <NavigationMenu className="w-fit mx-auto mt-4 px-6 py-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 shadow-xl shadow-black/20">
       <NavigationMenuList className="flex justify-center gap-8 bg-transparent">
-        <NavigationMenuItem>
-          <NavLink to="/" end className={linkClasses}>
-            Home
+        {navLinks.map((link) => (
+          <NavigationMenuItem key={link.path}>
+            <NavLink 
+            to={link.path}
+            end={link.path === "/"}
+            className={linkClasses}>
+            {link.name}
           </NavLink>
         </NavigationMenuItem>
 
-        <NavigationMenuItem>
-          <NavLink to="/about" className={linkClasses}>
-            About Me
-          </NavLink>
-        </NavigationMenuItem>
-
-        <NavigationMenuItem>
-          <NavLink to="/projects" className={linkClasses}>
-            Projects
-          </NavLink>
-        </NavigationMenuItem>
-
-        <NavigationMenuItem>
-          <NavLink to="/contact" className={linkClasses}>
-            Contact
-          </NavLink>
-        </NavigationMenuItem>
+        ))}
 
         {/* Admin-only links */}
         {isAdmin && (
